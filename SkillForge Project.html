@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillForge — Habit &amp; Productivity Dashboard</title>
+  <style>
+    :root {
+        --bg-app: #f5f3fa;
+        --bg-surface: #ffffff;
+        --bg-subtle: #faf8ff;
+        --text-primary: #1e192b;
+        --text-secondary: #5c5470;
+        --text-muted: #867e99;
+        --purple-50: #f3ecff;
+        --purple-100: #e4d4ff;
+        --purple-200: #c8adff;
+        --purple-400: #9b6dff;
+        --purple-500: #7c3aed;
+        --purple-600: #6d28d9;
+        --purple-700: #5b21b6;
+        --success-bg: #ecfdf5;
+        --success-text: #047857;
+        --danger-bg: #fef2f2;
+        --danger-text: #b91c1c;
+        --border-color: #e6e0f2;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-pill: 999px;
+        --shadow-sm: 0 2px 8px rgba(45, 25, 95, 0.04);
+        --shadow-md: 0 8px 24px rgba(45, 25, 95, 0.07);
+        --shadow-lg: 0 14px 32px rgba(45, 25, 95, 0.14);
+        --sidebar-width: 248px;
+        --transition-fast: 0.18s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html,
+    body {
+        height: 100%;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-app);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+        font-family: inherit;
+        color: inherit;
+    }
+
+    button {
+        cursor: pointer;
+        border: none;
+        background: none;
+    }
+
+    .is-hidden {
+        display: none !important;
+    }
+
+    .mobile-only {
+        display: none;
+    }
+
+    .app-shell {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: var(--sidebar-width);
+        background-color: var(--bg-surface);
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 30;
+        transition: transform var(--transition-fast);
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.04em;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+    }
+
+    .brand-text {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .brand-name {
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--text-primary);
+    }
+
+    .brand-tag {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .nav-menu {
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .nav-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: var(--radius-md);
+        font-size: 0.94rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-align: left;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-item:hover {
+        background-color: var(--purple-50);
+        color: var(--purple-700);
+    }
+
+    .nav-item.is-active {
+        background-color: var(--purple-50);
+        color: var(--purple-700);
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 var(--purple-600);
+    }
+
+    .nav-icon {
+        font-size: 1rem;
+        width: 20px;
+        text-align: center;
+    }
+
+    .sidebar-footer {
+        padding: 16px;
+    }
+
+    .sidebar-tip {
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 14px;
+    }
+
+    .tip-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--purple-700);
+        margin-bottom: 4px;
+    }
+
+    .tip-copy {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+    }
+
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(30, 25, 43, 0.45);
+        z-index: 25;
+    }
+
+    .sidebar-backdrop.is-open {
+        display: block;
+    }
+
+    .main-wrapper {
+        flex: 1;
+        margin-left: var(--sidebar-width);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .topbar {
+        background-color: var(--bg-surface);
+        border-bottom: 1px solid var(--border-color);
+        padding: 16px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        position: sticky;
+        top: 0;
+        z-index: 15;
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .page-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .page-subtitle {
+        font-size: 0.84rem;
+        color: var(--text-muted);
+    }
+
+    .content-area {
+        padding: 24px 28px 40px;
+        max-width: none;
+        width: 100%;
+        margin: 0;
+    }
+
+    .view-section {
+        display: none;
+    }
+
+    .view-section.is-active {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .panel {
+        padding: 22px;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+        font-size: 1.08rem;
+        font-weight: 700;
+    }
+
+    .panel-sub {
+        font-size: 0.84rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+    .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-primary {
+        background-color: var(--purple-600);
+        color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background-color: var(--purple-700);
+    }
+
+    .btn-secondary {
+        background-color: var(--purple-50);
+        color: var(--purple-700);
+        border: 1px solid var(--purple-100);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background-color: var(--purple-100);
+    }
+
+    .btn-ghost {
+        background-color: transparent;
+        color: var(--purple-700);
+        padding: 7px 12px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+        background-color: var(--purple-50);
+    }
+
+    .btn-danger-soft {
+        background-color: var(--danger-bg);
+        color: var(--danger-text);
+        padding: 6px 11px;
+        font-size: 0.8rem;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+    }
+
+    .btn-danger-soft:hover {
+        filter: brightness(0.96);
+    }
+
+    .btn-edit-soft {
+        background-color: var(--purple-50);
+        color: var(--purple-700);
+        padding: 6px 11px;
+        font-size: 0.8rem;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+    }
+
+    .btn-edit-soft:hover {
+        background-color: var(--purple-100);
+    }
+
+    .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        display: grid;
+        place-items: center;
+        font-size: 1.15rem;
+        color: var(--text-secondary);
+    }
+
+    .icon-btn:hover {
+        background-color: var(--purple-50);
+        color: var(--purple-700);
+    }
+
+    .pill-badge {
+        background-color: var(--purple-50);
+        color: var(--purple-700);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        white-space: nowrap;
+    }
+
+    .category-badge {
+        display: inline-block;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: var(--radius-pill);
+        background-color: var(--purple-50);
+        color: var(--purple-700);
+    }
+
+    .welcome-banner {
+        padding: 20px 24px;
+        min-height: 132px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: linear-gradient(120deg, #ffffff 0%, #f8f4ff 100%);
+    }
+
+    .welcome-banner h2 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .stats-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stat-card {
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--purple-700);
+        line-height: 1.15;
+    }
+
+    .stat-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .overview-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+        gap: 18px;
+    }
+
+    .checklist-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .today-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-subtle);
+        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .today-item.is-done {
+        background-color: var(--success-bg);
+        border-color: #a7f3d0;
+    }
+
+    .today-item-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .today-checkbox {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--purple-600);
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .today-habit-name {
+        font-weight: 600;
+        font-size: 0.92rem;
+        word-break: break-word;
+    }
+
+    .today-item.is-done .today-habit-name {
+        text-decoration: line-through;
+        color: var(--success-text);
+    }
+
+    .activity-feed {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .activity-row {
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        font-size: 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .activity-row strong {
+        color: var(--text-primary);
+    }
+
+    .activity-date {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    .habit-form {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 190px;
+    }
+
+    .form-group.flex-grow {
+        flex: 1 1 260px;
+    }
+
+    .form-group label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .form-group input,
+    .form-group select {
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-surface);
+        font-size: 0.9rem;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--purple-500);
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+
+    .form-feedback {
+        margin-top: 10px;
+        font-size: 0.84rem;
+        min-height: 1.2em;
+        font-weight: 500;
+    }
+
+    .form-feedback.is-error {
+        color: var(--danger-text);
+    }
+
+    .form-feedback.is-success {
+        color: var(--success-text);
+    }
+
+    .habit-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 14px;
+    }
+
+    .habit-item-card {
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 15px;
+        background-color: var(--bg-subtle);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .habit-item-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .habit-item-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        word-break: break-word;
+    }
+
+    .habit-item-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .habit-item-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .month-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .matrix-legend {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .swatch {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        display: inline-block;
+        border: 1px solid var(--border-color);
+    }
+
+    .swatch-done {
+        background-color: var(--purple-600);
+        border-color: var(--purple-600);
+    }
+
+    .swatch-open {
+        background-color: #ffffff;
+    }
+
+    .swatch-future {
+        background-color: #efedf5;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+    }
+
+    .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+        font-size: 0.82rem;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+        border-bottom: 1px solid var(--border-color);
+        border-right: 1px solid #f0ecf8;
+        text-align: center;
+        padding: 6px 4px;
+    }
+
+    .matrix-table th:last-child,
+    .matrix-table td:last-child {
+        border-right: none;
+    }
+
+    .matrix-table thead th {
+        background-color: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-weight: 700;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .matrix-table th.habit-col,
+    .matrix-table td.habit-cell {
+        text-align: left;
+        padding: 10px 12px;
+        min-width: 165px;
+        max-width: 210px;
+        position: sticky;
+        left: 0;
+        background-color: var(--bg-surface);
+        z-index: 3;
+        box-shadow: 2px 0 6px rgba(30, 25, 43, 0.04);
+    }
+
+    .matrix-table thead th.habit-col {
+        background-color: var(--bg-subtle);
+        z-index: 4;
+    }
+
+    .matrix-habit-name {
+        display: block;
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .matrix-habit-cat {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+    }
+
+    .day-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        border: 1px solid #d8d0ea;
+        background-color: #ffffff;
+        color: transparent;
+        font-size: 0.76rem;
+        font-weight: 700;
+        display: inline-grid;
+        place-items: center;
+        transition: background-color var(--transition-fast), border-color var(--transition-fast), transform 0.1s ease;
+    }
+
+    .day-btn:hover:not(:disabled) {
+        border-color: var(--purple-500);
+        background-color: var(--purple-50);
+        transform: scale(1.06);
+    }
+
+    .day-btn.is-completed {
+        background-color: var(--purple-600);
+        border-color: var(--purple-600);
+        color: #ffffff;
+    }
+
+    .day-btn.is-completed:hover:not(:disabled) {
+        background-color: var(--purple-700);
+    }
+
+    .day-btn.is-future,
+    .day-btn:disabled {
+        background-color: #efedf5;
+        border-color: #e4e0ef;
+        color: transparent;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .day-btn.is-today {
+        box-shadow: 0 0 0 2px var(--purple-200);
+    }
+
+    .heatmap-legend {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .legend-caption {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin: 0 3px;
+    }
+
+    .heatmap-wrapper {
+        overflow-x: auto;
+        padding-bottom: 6px;
+    }
+
+    .heatmap-grid {
+        display: grid;
+        grid-template-rows: repeat(7, 17px);
+        grid-auto-flow: column;
+        grid-auto-columns: 17px;
+        gap: 5px;
+        width: max-content;
+        padding: 6px 2px;
+    }
+
+    .heat-box {
+        width: 17px;
+        height: 17px;
+        border-radius: 4px;
+        border: 1px solid rgba(109, 40, 217, 0.08);
+        transition: transform 0.12s ease;
+    }
+
+    .heatmap-grid .heat-box:hover {
+        transform: scale(1.2);
+        outline: 2px solid var(--purple-600);
+        z-index: 2;
+    }
+
+    .level-0 {
+        background-color: #f1eef8;
+    }
+
+    .level-1 {
+        background-color: #dcc8ff;
+    }
+
+    .level-2 {
+        background-color: #b88eff;
+    }
+
+    .level-3 {
+        background-color: #8f4dff;
+    }
+
+    .level-4 {
+        background-color: #5b21b6;
+    }
+
+    .heatmap-tooltip {
+        position: fixed;
+        pointer-events: none;
+        background-color: var(--text-primary);
+        color: #ffffff;
+        font-size: 0.78rem;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-lg);
+        z-index: 100;
+        opacity: 0;
+        transform: translate(-50%, calc(-100% - 8px));
+        transition: opacity 0.12s ease;
+        white-space: nowrap;
+    }
+
+    .heatmap-tooltip.is-visible {
+        opacity: 1;
+    }
+
+    .empty-state {
+        min-height: 178px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 28px 18px;
+        border: 1px dashed var(--border-color);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-subtle);
+    }
+
+    .empty-state h4 {
+        font-size: 0.98rem;
+        margin-bottom: 4px;
+        color: var(--text-primary);
+    }
+
+    .empty-state p {
+        max-width: 440px;
+        font-size: 0.84rem;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+    }
+
+    .welcome-copy {
+        position: relative;
+        z-index: 1;
+        max-width: 720px;
+    }
+
+    .welcome-art {
+        width: 190px;
+        height: 112px;
+        flex: 0 0 auto;
+        margin: -4px 18px -8px 12px;
+    }
+
+    .welcome-meta {
+        position: relative;
+        z-index: 1;
+    }
+
+    .overview-split > .panel {
+        min-height: 250px;
+    }
+
+    .empty-illustration {
+        width: 112px;
+        height: 78px;
+        margin: 0 auto 8px;
+        display: block;
+    }
+
+    .heatmap-panel-art {
+        width: 108px;
+        height: 76px;
+        flex: 0 0 auto;
+        opacity: .95;
+    }
+
+    .heatmap-header {
+        align-items: center;
+    }
+
+    @media (max-width: 1024px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .overview-split {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-art {
+            width: 150px;
+            margin-right: 0;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .welcome-banner {
+            min-height: 0;
+            gap: 10px;
+        }
+
+        .welcome-art {
+            width: 120px;
+            height: 78px;
+            align-self: center;
+            margin: 0;
+        }
+
+        .welcome-banner {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .welcome-meta {
+            margin-left: auto;
+        }
+
+        .heatmap-panel-art {
+            display: none;
+        }
+
+        .overview-split > .panel {
+            min-height: 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .welcome-art {
+            width: 88px;
+            height: 64px;
+        }
+
+        .welcome-copy {
+            flex: 1 1 180px;
+        }
+
+        .welcome-meta {
+            margin-left: 0;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .mobile-only {
+            display: grid;
+        }
+
+        .sidebar {
+            transform: translateX(-100%);
+        }
+
+        .sidebar.is-open {
+            transform: translateX(0);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .main-wrapper {
+            margin-left: 0;
+        }
+
+        .topbar {
+            padding: 14px 16px;
+        }
+
+        .page-title {
+            font-size: 1.15rem;
+        }
+
+        .content-area {
+            padding: 16px;
+        }
+
+        .panel {
+            padding: 16px;
+        }
+
+        .stats-grid,
+      .stats-grid-3 {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-banner {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .habit-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-group {
+            min-width: 100%;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .month-controls .btn,
+      .topbar-actions .btn,
+      .panel-header .btn-ghost {
+            width: auto;
+        }
+    }</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SF</div>
+        <div class="brand-text">
+          <span class="brand-name">SkillForge</span>
+          <span class="brand-tag">Habit &amp; Skill Studio</span>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          &times;
+        </button>
+      </div>
+      <nav class="nav-menu">
+        <button type="button" class="nav-item is-active" data-view="overview" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">&#9635;</span>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="habits">
+          <span class="nav-icon" aria-hidden="true">&#9783;</span>
+          <span>My Habits</span>
+        </button>
+        <button type="button" class="nav-item" data-view="activity">
+          <span class="nav-icon" aria-hidden="true">&#9641;</span>
+          <span>Activity Grid</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-tip">
+          <p class="tip-title">Consistency Rule</p>
+          <p class="tip-copy">Small daily reps beat occasional bursts. Future dates stay locked.</p>
+        </div>
+      </div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            &#9776;
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Overview</h1>
+            <p id="currentDateLabel" class="page-subtitle"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="quickAddHabitBtn" class="btn btn-primary">
+            + New Habit
+          </button>
+        </div>
+      </header>
+      <main class="content-area">
+        <section id="view-overview" class="view-section is-active" aria-label="Overview Dashboard">
+          <div class="welcome-banner card">
+            <div class="welcome-copy">
+              <h2>Welcome back to SkillForge</h2>
+              <p>Track today's check-ins, monitor your active streak, and keep your monthly momentum steady.</p>
+            </div>
+            <svg class="welcome-art" viewBox="0 0 220 130" role="img" aria-label="Illustration of a habit checklist and growing plant">
+              <circle cx="166" cy="62" r="48" fill="#efe6ff"/>
+              <path d="M30 105h158" stroke="#c8adff" stroke-width="3" stroke-linecap="round"/>
+              <rect x="48" y="18" width="91" height="94" rx="11" fill="#fff" stroke="#d8c6ff" stroke-width="2"/>
+              <rect x="61" y="32" width="64" height="9" rx="4.5" fill="#7c3aed" opacity=".16"/>
+              <rect x="61" y="51" width="12" height="12" rx="3" fill="#7c3aed"/>
+              <path d="m64 57 3 3 5-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="79" y="54" width="42" height="5" rx="2.5" fill="#c8adff"/>
+              <rect x="61" y="72" width="12" height="12" rx="3" fill="#7c3aed" opacity=".2"/>
+              <rect x="79" y="75" width="35" height="5" rx="2.5" fill="#e4d4ff"/>
+              <path d="M166 104V72" stroke="#6d28d9" stroke-width="4" stroke-linecap="round"/>
+              <path d="M166 82c-20 0-25-15-24-24 15 0 24 8 24 24Z" fill="#9b6dff"/>
+              <path d="M166 72c1-17 13-25 27-23 0 15-9 24-27 23Z" fill="#7c3aed"/>
+              <path d="M153 104h27l-4 8h-19Z" fill="#c8adff"/>
+              <circle cx="29" cy="32" r="5" fill="#c8adff"/><circle cx="194" cy="24" r="4" fill="#9b6dff"/>
+            </svg>
+            <div class="welcome-meta">
+              <span id="todaySummaryBadge" class="pill-badge">0 / 0 done today</span>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card card">
+              <span class="stat-label">Active Habits</span>
+              <strong id="statActiveHabits" class="stat-value">0</strong>
+              <span class="stat-meta">Tracked routines</span>
+            </article>
+            <article class="stat-card card">
+              <span class="stat-label">Completed Today</span>
+              <strong id="statCompletedToday" class="stat-value">0</strong>
+              <span id="statTodayRatio" class="stat-meta">0% of today's list</span>
+            </article>
+            <article class="stat-card card">
+              <span class="stat-label">Current Streak</span>
+              <strong id="statCurrentStreak" class="stat-value">0 days</strong>
+              <span class="stat-meta">Consecutive active days</span>
+            </article>
+            <article class="stat-card card">
+              <span class="stat-label">Monthly Completion</span>
+              <strong id="statMonthlyCompletion" class="stat-value">0%</strong>
+              <span id="statMonthLabel" class="stat-meta">Current month</span>
+            </article>
+          </div>
+          <div class="overview-split">
+            <section class="card panel" aria-label="Today's Habit Checklist">
+              <div class="panel-header">
+                <div>
+                  <h3>Today's Focus</h3>
+                  <p class="panel-sub">Toggle habits completed today</p>
+                </div>
+                <button type="button" id="goToMatrixBtn" class="btn btn-ghost">
+                  Open Matrix &rarr;
+                </button>
+              </div>
+              <div id="todayChecklistContainer" class="checklist-box"></div>
+            </section>
+            <section class="card panel" aria-label="Recent Activity">
+              <div class="panel-header">
+                <div>
+                  <h3>Recent Activity</h3>
+                  <p class="panel-sub">Latest completion updates</p>
+                </div>
+              </div>
+              <ul id="recentActivityList" class="activity-feed"></ul>
+            </section>
+          </div>
+        </section>
+        <section id="view-habits" class="view-section" aria-label="My Habits and Monthly Matrix">
+          <section class="card panel" aria-label="Habit Form">
+            <div class="panel-header">
+              <div>
+                <h2 id="habitFormTitle">Add a New Habit</h2>
+                <p id="habitFormSubtitle" class="panel-sub">Create a habit and assign a category</p>
+              </div>
+              <button type="button" id="cancelEditBtn" class="btn btn-secondary is-hidden">
+                Cancel Edit
+              </button>
+            </div>
+            <form id="habitForm" class="habit-form" novalidate>
+              <input type="hidden" id="editingHabitId" value="" />
+              <div class="form-group flex-grow">
+                <label for="habitNameInput">Habit Name</label>
+                <input type="text" id="habitNameInput" name="habitName" placeholder="e.g., C++ Practice, Read 20 Pages, Morning Run" maxlength="60" required />
+              </div>
+              <div class="form-group">
+                <label for="habitCategorySelect">Category</label>
+                <select id="habitCategorySelect" name="habitCategory" required>
+                  <option value="Learning">Learning</option>
+                  <option value="Health">Health</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Productivity">Productivity</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="habitSubmitBtn" class="btn btn-primary">
+                  Add Habit
+                </button>
+              </div>
+            </form>
+            <p id="habitFormMessage" class="form-feedback" role="status" aria-live="polite"></p>
+          </section>
+          <section class="card panel" aria-label="Monthly Habit Matrix">
+            <div class="panel-header matrix-header">
+              <div>
+                <h2>Monthly Habit Matrix</h2>
+                <p id="matrixMonthTitle" class="panel-sub">Month Year</p>
+              </div>
+              <div class="month-controls">
+                <button type="button" id="prevMonthBtn" class="btn btn-secondary" aria-label="Previous month">
+                  &larr; Prev Month
+                </button>
+                <button type="button" id="todayMonthBtn" class="btn btn-ghost">
+                  Current Month
+                </button>
+                <button type="button" id="nextMonthBtn" class="btn btn-secondary" aria-label="Next month">
+                  Next Month &rarr;
+                </button>
+              </div>
+            </div>
+            <div class="matrix-legend">
+              <span class="legend-item">
+                <span class="swatch swatch-done"></span> Completed
+              </span>
+              <span class="legend-item">
+                <span class="swatch swatch-open"></span> Incomplete
+              </span>
+              <span class="legend-item">
+                <span class="swatch swatch-future"></span> Future / Locked
+              </span>
+            </div>
+            <div id="matrixContainer" class="table-responsive"></div>
+          </section>
+          <section class="card panel" aria-label="Manage Habits">
+            <div class="panel-header">
+              <div>
+                <h2>Your Habits</h2>
+                <p class="panel-sub">Edit details or remove habits and their completion history</p>
+              </div>
+              <span id="habitCountBadge" class="pill-badge">0 habits</span>
+            </div>
+            <div id="habitListContainer" class="habit-cards-grid"></div>
+          </section>
+        </section>
+        <section id="view-activity" class="view-section" aria-label="Activity Grid and Statistics">
+          <div class="stats-grid stats-grid-3">
+            <article class="stat-card card">
+              <span class="stat-label">Total Completed Entries</span>
+              <strong id="statTotalEntries" class="stat-value">0</strong>
+              <span class="stat-meta">All-time check-ins</span>
+            </article>
+            <article class="stat-card card">
+              <span class="stat-label">Most Productive Day</span>
+              <strong id="statBestDay" class="stat-value">—</strong>
+              <span id="statBestDayCount" class="stat-meta">No completions yet</span>
+            </article>
+            <article class="stat-card card">
+              <span class="stat-label">Active Streak</span>
+              <strong id="statActivityStreak" class="stat-value">0 days</strong>
+              <span class="stat-meta">Up to today</span>
+            </article>
+          </div>
+          <section class="card panel" aria-label="Six-Month Activity Heatmap">
+            <div class="panel-header heatmap-header">
+              <div>
+                <h2>6-Month Activity Grid</h2>
+                <p class="panel-sub">Hover over any square to see the date and completed habit count</p>
+              </div>
+              <svg class="heatmap-panel-art" viewBox="0 0 140 96" role="img" aria-label="Illustration of activity tracking">
+                <circle cx="72" cy="48" r="39" fill="#f1eaff"/>
+                <rect x="37" y="19" width="67" height="58" rx="8" fill="#fff" stroke="#c8adff" stroke-width="2"/>
+                <path d="M37 35h67" stroke="#c8adff" stroke-width="2"/>
+                <path d="M52 14v11M89 14v11" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>
+                <g fill="#e4d4ff"><rect x="47" y="44" width="9" height="8" rx="2"/><rect x="62" y="44" width="9" height="8" rx="2"/><rect x="77" y="44" width="9" height="8" rx="2"/><rect x="47" y="58" width="9" height="8" rx="2"/><rect x="62" y="58" width="9" height="8" rx="2"/></g>
+                <rect x="77" y="58" width="9" height="8" rx="2" fill="#7c3aed"/>
+              </svg>
+              <div class="heatmap-legend" aria-label="Heatmap intensity legend">
+                <span class="legend-caption">Less</span>
+                <span class="heat-box level-0" title="0 completions"></span>
+                <span class="heat-box level-1" title="1 completion"></span>
+                <span class="heat-box level-2" title="2 completions"></span>
+                <span class="heat-box level-3" title="3 completions"></span>
+                <span class="heat-box level-4" title="4 or more completions"></span>
+                <span class="legend-caption">More</span>
+              </div>
+            </div>
+            <div id="heatmapContainer" class="heatmap-wrapper"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="heatmapTooltip" class="heatmap-tooltip" role="tooltip" aria-hidden="true"></div>
+  <script>
+// APP CONSTANTS AND HELPER FUNCTIONS
+const STORAGE_KEY = "skillforge_data_v1";
+
+const $ = (id) => document.getElementById(id);
+
+const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[char]);
+
+const dayKey = (date = new Date()) => {
+    const d = date instanceof Date ? date : new Date(date);
+    return Number.isNaN(d.getTime()) ? "" : [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+};
+
+const monthDays = (year, month) => new Date(year, month + 1, 0).getDate();
+
+const dateLabel = (key) => {
+    const [year, month, day] = key.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return Number.isNaN(date.getTime()) ? key : date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+};
+
+// EMPTY-STATE ILLUSTRATIONS
+const emptyArt = {
+    today: '<svg class="empty-illustration" viewBox="0 0 140 96" role="img" aria-label="Illustration of a person building a daily habit"><circle cx="70" cy="45" r="37" fill="#f0e8ff"/><rect x="50" y="22" width="42" height="55" rx="7" fill="#fff" stroke="#c8adff" stroke-width="2"/><path d="M59 35h24M59 44h18M59 53h20" stroke="#c8adff" stroke-width="3" stroke-linecap="round"/><path d="m59 64 5 5 10-11" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 80h96" stroke="#d8c6ff" stroke-width="3" stroke-linecap="round"/><circle cx="107" cy="24" r="5" fill="#9b6dff"/></svg>',
+    habits: '<svg class="empty-illustration" viewBox="0 0 140 96" role="img" aria-label="Illustration of a list of personal goals"><rect x="34" y="17" width="72" height="64" rx="9" fill="#fff" stroke="#c8adff" stroke-width="2"/><circle cx="49" cy="36" r="5" fill="#7c3aed"/><path d="M61 36h29M61 51h29M61 66h22" stroke="#c8adff" stroke-width="4" stroke-linecap="round"/><circle cx="49" cy="51" r="5" fill="#d8c6ff"/><circle cx="49" cy="66" r="5" fill="#d8c6ff"/><path d="M24 81h92" stroke="#d8c6ff" stroke-width="3" stroke-linecap="round"/></svg>',
+    matrix: '<svg class="empty-illustration" viewBox="0 0 140 96" role="img" aria-label="Illustration of a monthly habit calendar"><rect x="34" y="18" width="72" height="62" rx="8" fill="#fff" stroke="#c8adff" stroke-width="2"/><path d="M34 35h72M51 13v11M89 13v11" stroke="#c8adff" stroke-width="2"/><g fill="#e4d4ff"><rect x="45" y="44" width="10" height="9" rx="2"/><rect x="64" y="44" width="10" height="9" rx="2"/><rect x="83" y="44" width="10" height="9" rx="2"/><rect x="45" y="60" width="10" height="9" rx="2"/><rect x="64" y="60" width="10" height="9" rx="2"/></g><rect x="83" y="60" width="10" height="9" rx="2" fill="#7c3aed"/><path d="m84 64 3 3 5-6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+// DATA MODEL: BASE ENTITY
+class TrackableEntity {
+    #id;
+    #createdAt;
+
+    constructor(id, createdAt) {
+        this.#id = id || `hab_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        this.#createdAt = createdAt || dayKey();
+    }
+
+    get id() {
+        return this.#id;
+    }
+
+    get createdAt() {
+        return this.#createdAt;
+    }
+
+    getSummary() {
+        return `Entity (${this.#id})`;
+    }
+}
+
+// DATA MODEL: HABIT
+class Habit extends TrackableEntity {
+    #name;
+    #category;
+
+    constructor({ id, name, category = "Learning", createdAt }) {
+        super(id, createdAt);
+        this.#name = String(name || "").trim();
+        this.#category = String(category || "Learning").trim();
+    }
+
+    get name() {
+        return this.#name;
+    }
+
+    get category() {
+        return this.#category;
+    }
+
+    updateDetails(name, category) {
+        const cleanName = String(name || "").trim();
+        if (!cleanName)
+            throw new Error("Habit name cannot be empty.");
+        this.#name = cleanName;
+        if (category)
+            this.#category = String(category).trim();
+    }
+
+    getSummary() {
+        return `${this.#name} [${this.#category}]`;
+    }
+
+    toJSON() {
+        return { id: this.id, name: this.#name, category: this.#category, createdAt: this.createdAt };
+    }
+}
+
+// HABIT DATA AND LOCAL STORAGE
+class HabitTracker {
+    constructor(storageKey = STORAGE_KEY) {
+        this.storageKey = storageKey;
+        this.habits = [];
+        this.completions = {};
+        this.loadFromStorage();
+    }
+
+    loadFromStorage() {
+        try {
+            const data = JSON.parse(localStorage.getItem(this.storageKey) || "null");
+            if (!data || typeof data !== "object")
+                return;
+            this.habits = (Array.isArray(data.habits) ? data.habits : [])
+                .filter(item => item && typeof item.name === "string" && item.name.trim())
+                .map(item => new Habit(item));
+            const validIds = new Set(this.habits.map(habit => habit.id));
+            const stored = data.completions && typeof data.completions === "object" ? data.completions : {};
+            this.completions = Object.fromEntries(Object.entries(stored).flatMap(([date, entries]) => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !entries || typeof entries !== "object")
+                    return [];
+                const clean = Object.fromEntries(Object.entries(entries).filter(([id, done]) => validIds.has(id) && done === true));
+                return Object.keys(clean).length ? [[date, clean]] : [];
+            }));
+        }
+        catch {
+            this.habits = [];
+            this.completions = {};
+            localStorage.removeItem(this.storageKey);
+        }
+    }
+
+    save() {
+        localStorage.setItem(this.storageKey, JSON.stringify({
+            habits: this.habits.map(habit => habit.toJSON()), completions: this.completions
+        }));
+    }
+
+    isCompleted(id, date) {
+        return Boolean(this.completions[date]?.[id]);
+    }
+
+    getDailyCompletionCount(date) {
+        return Object.values(this.completions[date] || {}).filter(done => done === true).length;
+    }
+
+    addHabit(name, category = "Learning") {
+        const clean = String(name || "").trim();
+        if (!clean)
+            return { ok: false, error: "Please enter a habit name." };
+        if (this.habits.some(h => h.name.toLowerCase() === clean.toLowerCase()))
+            return { ok: false, error: `A habit named "${clean}" already exists.` };
+        const habit = new Habit({ name: clean, category, createdAt: dayKey() });
+        this.habits.push(habit);
+        this.save();
+        return { ok: true, habit };
+    }
+
+    editHabit(id, name, category) {
+        const clean = String(name || "").trim();
+        const habit = this.habits.find(h => h.id === id);
+        if (!clean)
+            return { ok: false, error: "Habit name cannot be empty." };
+        if (!habit)
+            return { ok: false, error: "Selected habit was not found." };
+        if (this.habits.some(h => h.id !== id && h.name.toLowerCase() === clean.toLowerCase()))
+            return { ok: false, error: `Another habit already uses "${clean}".` };
+        habit.updateDetails(clean, category);
+        this.save();
+        return { ok: true, habit };
+    }
+
+    deleteHabit(id) {
+        if (!this.habits.some(h => h.id === id))
+            return false;
+        this.habits = this.habits.filter(h => h.id !== id);
+        Object.entries(this.completions).forEach(([date, entries]) => {
+            delete entries[id];
+            if (!Object.keys(entries).length)
+                delete this.completions[date];
+        });
+        this.save();
+        return true;
+    }
+
+    toggleCompletion(id, date) {
+        if (date > dayKey())
+            return { ok: false, error: "Future dates cannot be marked as completed." };
+        if (!this.habits.some(h => h.id === id))
+            return { ok: false, error: "Habit not found." };
+        const entries = this.completions[date] || {};
+        const completed = !entries[id];
+        if (completed)
+            entries[id] = true;
+        else
+            delete entries[id];
+        if (Object.keys(entries).length)
+            this.completions[date] = entries;
+        else
+            delete this.completions[date];
+        this.save();
+        return { ok: true, completed };
+    }
+
+    getTotalCompletedEntries() {
+        return Object.values(this.completions).reduce((total, day) => total + Object.values(day).filter(Boolean).length, 0);
+    }
+
+    getCurrentStreak() {
+        if (!this.habits.length)
+            return 0;
+        const cursor = new Date();
+        if (!this.getDailyCompletionCount(dayKey(cursor)))
+            cursor.setDate(cursor.getDate() - 1);
+        let streak = 0;
+        while (this.getDailyCompletionCount(dayKey(cursor))) {
+            streak++;
+            cursor.setDate(cursor.getDate() - 1);
+        }
+        return streak;
+    }
+
+    getMonthlyCompletionPercentage(year, month) {
+        if (!this.habits.length)
+            return 0;
+        const eligibleDays = Math.min(monthDays(year, month), new Date().getDate());
+        const completed = Array.from({ length: eligibleDays }, (_, i) => this.getDailyCompletionCount(`${year}-${String(month + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`)).reduce((sum, count) => sum + count, 0);
+        return Math.round(completed / (eligibleDays * this.habits.length) * 100) || 0;
+    }
+
+    getMostProductiveDay() {
+        const best = Object.entries(this.completions).map(([date, entries]) => [date, Object.keys(entries).length])
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+        return best?.[1] ? { dateKey: best[0], label: dateLabel(best[0]), count: best[1] } : null;
+    }
+
+    getRecentActivity(limit = 6) {
+        const names = new Map(this.habits.map(h => [h.id, h]));
+        return Object.entries(this.completions).flatMap(([dateKey, entries]) => Object.keys(entries).filter(id => names.has(id)).map(id => ({ dateKey, habitName: names.get(id).name, category: names.get(id).category }))).sort((a, b) => b.dateKey.localeCompare(a.dateKey)).slice(0, limit);
+    }
+}
+
+// USER INTERFACE AND EVENT HANDLING
+class SkillForgeUI {
+    constructor(tracker) {
+        this.tracker = tracker;
+        const now = new Date();
+        this.viewYear = now.getFullYear();
+        this.viewMonth = now.getMonth();
+        this.navItems = [...document.querySelectorAll(".nav-item")];
+        this.views = Object.fromEntries(["overview", "habits", "activity"].map(name => [name, $(`view-${name}`)]));
+        this.bindEvents();
+        this.renderAll();
+    }
+
+    bindEvents() {
+        document.addEventListener("click", event => {
+            if (event.target.closest("#emptyAddHabitBtn")) {
+                this.switchView("habits");
+                $("habitNameInput").focus();
+                return;
+            }
+            const nav = event.target.closest("[data-view]");
+            if (nav)
+                return this.switchView(nav.dataset.view), this.closeSidebar();
+            const action = event.target.closest("[data-action]");
+            if (action)
+                return action.dataset.action === "edit" ? this.startEditing(action.dataset.habitId) : this.deleteHabit(action.dataset.habitId);
+            const day = event.target.closest(".day-btn:not(:disabled)");
+            if (day)
+                return this.toggle(day.dataset.habitId, day.dataset.dateKey);
+        });
+        $("openSidebarBtn").addEventListener("click", () => this.openSidebar());
+        $("closeSidebarBtn").addEventListener("click", () => this.closeSidebar());
+        $("sidebarBackdrop").addEventListener("click", () => this.closeSidebar());
+        $("quickAddHabitBtn").addEventListener("click", () => { this.switchView("habits"); this.resetForm(); $("habitNameInput").focus(); });
+        $("goToMatrixBtn").addEventListener("click", () => this.switchView("habits"));
+        $("emptyAddHabitBtn")?.addEventListener("click", () => this.switchView("habits"));
+        $("habitForm").addEventListener("submit", event => { event.preventDefault(); this.submitHabit(); });
+        $("cancelEditBtn").addEventListener("click", () => { this.resetForm(); this.feedback(""); });
+        $("todayChecklistContainer").addEventListener("change", event => {
+            const checkbox = event.target.closest(".today-checkbox");
+            if (checkbox)
+                this.toggle(checkbox.dataset.habitId, dayKey());
+        });
+        $("prevMonthBtn").addEventListener("click", () => this.changeMonth(-1));
+        $("nextMonthBtn").addEventListener("click", () => this.changeMonth(1));
+        $("todayMonthBtn").addEventListener("click", () => { const now = new Date(); this.viewYear = now.getFullYear(); this.viewMonth = now.getMonth(); this.renderMatrix(); });
+        $("heatmapContainer").addEventListener("mouseover", event => this.showTooltip(event));
+        $("heatmapContainer").addEventListener("mouseout", event => {
+            if (event.target.closest(".heat-box")) {
+                $("heatmapTooltip").classList.remove("is-visible");
+                $("heatmapTooltip").setAttribute("aria-hidden", "true");
+            }
+        });
+    }
+
+    openSidebar() { $("sidebar").classList.add("is-open"); $("sidebarBackdrop").classList.add("is-open"); }
+
+    closeSidebar() { $("sidebar").classList.remove("is-open"); $("sidebarBackdrop").classList.remove("is-open"); }
+
+    switchView(name) {
+        if (!this.views[name])
+            return;
+        const titles = { overview: "Overview", habits: "My Habits & Matrix", activity: "Activity Grid" };
+        $("pageTitle").textContent = titles[name];
+        this.navItems.forEach(btn => {
+            const active = btn.dataset.view === name;
+            btn.classList.toggle("is-active", active);
+            active ? btn.setAttribute("aria-current", "page") : btn.removeAttribute("aria-current");
+        });
+        Object.entries(this.views).forEach(([key, view]) => view.classList.toggle("is-active", key === name));
+    }
+
+    feedback(message, type = "") {
+        const el = $("habitFormMessage");
+        el.textContent = message;
+        el.classList.toggle("is-error", type === "error");
+        el.classList.toggle("is-success", type === "success");
+    }
+
+    resetForm() {
+        $("habitForm").reset();
+        $("editingHabitId").value = "";
+        $("habitFormTitle").textContent = "Add a New Habit";
+        $("habitFormSubtitle").textContent = "Create a habit and assign a category";
+        $("habitSubmitBtn").textContent = "Add Habit";
+        $("cancelEditBtn").classList.add("is-hidden");
+    }
+
+    startEditing(id) {
+        const habit = this.tracker.habits.find(h => h.id === id);
+        if (!habit)
+            return;
+        $("editingHabitId").value = id;
+        $("habitNameInput").value = habit.name;
+        $("habitCategorySelect").value = habit.category;
+        $("habitFormTitle").textContent = "Edit Habit";
+        $("habitFormSubtitle").textContent = "Update habit name or category";
+        $("habitSubmitBtn").textContent = "Save Changes";
+        $("cancelEditBtn").classList.remove("is-hidden");
+        this.feedback("");
+        $("habitNameInput").focus();
+    }
+
+    submitHabit() {
+        const id = $("editingHabitId").value;
+        const name = $("habitNameInput").value;
+        const category = $("habitCategorySelect").value;
+        const result = id ? this.tracker.editHabit(id, name, category) : this.tracker.addHabit(name, category);
+        if (!result.ok)
+            return this.feedback(result.error, "error");
+        this.resetForm();
+        this.feedback(`${id ? "Updated" : "Added"} "${result.habit.name}".`, "success");
+        this.renderAll();
+    }
+
+    deleteHabit(id) {
+        const habit = this.tracker.habits.find(h => h.id === id);
+        if (!habit || !confirm(`Delete "${habit.name}" and all of its completion history?`))
+            return;
+        if ($("editingHabitId").value === id)
+            this.resetForm();
+        this.tracker.deleteHabit(id);
+        this.feedback(`Deleted "${habit.name}".`, "success");
+        this.renderAll();
+    }
+
+    toggle(id, date) {
+        const result = this.tracker.toggleCompletion(id, date);
+        if (result.ok)
+            this.renderAll();
+        else if (result.error)
+            this.feedback(result.error, "error");
+    }
+
+    changeMonth(offset) {
+        const date = new Date(this.viewYear, this.viewMonth + offset, 1);
+        const now = new Date();
+        if (offset > 0 && (this.viewYear > now.getFullYear() ||
+            this.viewYear === now.getFullYear() && this.viewMonth >= now.getMonth()))
+            return;
+        this.viewYear = date.getFullYear();
+        this.viewMonth = date.getMonth();
+        this.renderMatrix();
+    }
+
+    renderAll() {
+        $("currentDateLabel").textContent = dateLabel(dayKey());
+        this.renderOverview();
+        this.renderHabitCards();
+        this.renderMatrix();
+        this.renderActivity();
+    }
+
+    renderOverview() {
+        const today = dayKey(), now = new Date(), total = this.tracker.habits.length;
+        const done = this.tracker.getDailyCompletionCount(today), streak = this.tracker.getCurrentStreak();
+        const ratio = total ? Math.round(done / total * 100) : 0;
+        const stats = {
+            statActiveHabits: total, statCompletedToday: done, statTodayRatio: `${ratio}% of today's list`,
+            statCurrentStreak: `${streak} ${streak === 1 ? "day" : "days"}`,
+            statMonthlyCompletion: `${this.tracker.getMonthlyCompletionPercentage(now.getFullYear(), now.getMonth())}%`,
+            statMonthLabel: now.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+            todaySummaryBadge: `${done} / ${total} done today`
+        };
+        Object.entries(stats).forEach(([id, value]) => $(id).textContent = value);
+        $("todayChecklistContainer").innerHTML = total ? this.tracker.habits.map(habit => {
+            const completed = this.tracker.isCompleted(habit.id, today);
+            return `<label class="today-item${completed ? " is-done" : ""}"><span class="today-item-left"><input type="checkbox" class="today-checkbox" data-habit-id="${escapeHTML(habit.id)}" ${completed ? "checked" : ""}><span class="today-habit-name">${escapeHTML(habit.name)}</span></span><span class="category-badge">${escapeHTML(habit.category)}</span></label>`;
+        }).join("") : `<div class="empty-state">${emptyArt.today}<h4>No habits yet</h4><p>Add your first habit to start building daily momentum.</p><button type="button" class="btn btn-primary" id="emptyAddHabitBtn">+ Create Habit</button></div>`;
+        const recent = this.tracker.getRecentActivity();
+        $("recentActivityList").innerHTML = recent.length ? recent.map(item => `<li class="activity-row"><span><strong>${escapeHTML(item.habitName)}</strong> · ${escapeHTML(item.category)}</span><span class="activity-date">${dateLabel(item.dateKey)}</span></li>`).join("") : '<li class="activity-row"><span>No completed habits logged yet.</span><span class="activity-date">—</span></li>';
+    }
+
+    renderHabitCards() {
+        const habits = this.tracker.habits;
+        $("habitCountBadge").textContent = `${habits.length} ${habits.length === 1 ? "habit" : "habits"}`;
+        $("habitListContainer").innerHTML = habits.length ? habits.map(habit => `
+                  <article class="habit-item-card"><div class="habit-item-top"><h3 class="habit-item-title">${escapeHTML(habit.name)}</h3><span class="category-badge">${escapeHTML(habit.category)}</span></div>
+                  <p class="habit-item-meta">Started ${dateLabel(habit.createdAt)}</p><div class="habit-item-actions">
+                  <button type="button" class="btn-edit-soft" data-action="edit" data-habit-id="${escapeHTML(habit.id)}">Edit</button>
+                  <button type="button" class="btn-danger-soft" data-action="delete" data-habit-id="${escapeHTML(habit.id)}">Delete</button></div></article>`).join("") : `<div class="empty-state">${emptyArt.habits}<h4>Your habit list is empty</h4><p>Use the form above to add a habit such as coding, reading, or exercise.</p></div>`;
+    }
+
+    renderMatrix() {
+        const label = new Date(this.viewYear, this.viewMonth, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        $("matrixMonthTitle").textContent = label;
+        const now = new Date();
+        $("nextMonthBtn").disabled = this.viewYear > now.getFullYear() ||
+            this.viewYear === now.getFullYear() && this.viewMonth >= now.getMonth();
+        const habits = this.tracker.habits;
+        if (!habits.length) {
+            $("matrixContainer").innerHTML = `<div class="empty-state">${emptyArt.matrix}<h4>No habits to display in the matrix</h4><p>Create at least one habit above to track daily completion across ${label}.</p></div>`;
+            return;
+        }
+        const days = monthDays(this.viewYear, this.viewMonth), today = dayKey();
+        const headings = Array.from({ length: days }, (_, i) => `<th>${i + 1}</th>`).join("");
+        const rows = habits.map(habit => `<tr><td class="habit-cell"><span class="matrix-habit-name" title="${escapeHTML(habit.name)}">${escapeHTML(habit.name)}</span><span class="matrix-habit-cat">${escapeHTML(habit.category)}</span></td>${Array.from({ length: days }, (_, i) => {
+            const date = `${this.viewYear}-${String(this.viewMonth + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
+            const future = date > today, done = !future && this.tracker.isCompleted(habit.id, date), isToday = date === today;
+            const title = future ? `${dateLabel(date)} (Future date locked)` : `${habit.name} — ${dateLabel(date)}: ${done ? "Completed" : "Incomplete"}`;
+            return `<td><button type="button" class="day-btn${done ? " is-completed" : ""}${future ? " is-future" : ""}${isToday ? " is-today" : ""}" data-habit-id="${escapeHTML(habit.id)}" data-date-key="${date}" title="${escapeHTML(title)}" aria-label="${escapeHTML(title)}" ${future ? "disabled" : ""}>${done ? "✓" : ""}</button></td>`;
+        }).join("")}</tr>`).join("");
+        $("matrixContainer").innerHTML = `<table class="matrix-table"><thead><tr><th class="habit-col">Habit</th>${headings}</tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    renderActivity() {
+        const best = this.tracker.getMostProductiveDay(), streak = this.tracker.getCurrentStreak();
+        $("statTotalEntries").textContent = this.tracker.getTotalCompletedEntries();
+        $("statActivityStreak").textContent = `${streak} ${streak === 1 ? "day" : "days"}`;
+        $("statBestDay").textContent = best?.label || "—";
+        $("statBestDayCount").textContent = best ? `${best.count} ${best.count === 1 ? "habit" : "habits"} completed` : "No completions yet";
+        this.renderHeatmap();
+    }
+
+    renderHeatmap() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const start = new Date(today);
+        start.setDate(start.getDate() - 181 - start.getDay());
+        const cells = [];
+        for (const date = new Date(start); date <= today; date.setDate(date.getDate() + 1)) {
+            const key = dayKey(date), count = this.tracker.getDailyCompletionCount(key);
+            const level = count ? Math.min(count, 4) : 0;
+            const tooltip = `${dateLabel(key)}: ${count} ${count === 1 ? "habit" : "habits"} completed`;
+            cells.push(`<div class="heat-box level-${level}" data-tooltip="${escapeHTML(tooltip)}" aria-label="${escapeHTML(tooltip)}"></div>`);
+        }
+        $("heatmapContainer").innerHTML = `<div class="heatmap-grid">${cells.join("")}</div>`;
+    }
+
+    showTooltip(event) {
+        const box = event.target.closest(".heat-box[data-tooltip]");
+        if (!box)
+            return;
+        const rect = box.getBoundingClientRect(), tip = $("heatmapTooltip");
+        tip.textContent = box.dataset.tooltip;
+        tip.style.left = `${rect.left + rect.width / 2}px`;
+        tip.style.top = `${rect.top}px`;
+        tip.classList.add("is-visible");
+        tip.setAttribute("aria-hidden", "false");
+    }
+}
+
+// INITIALIZE THE APPLICATION
+document.addEventListener("DOMContentLoaded", () => new SkillForgeUI(new HabitTracker()));
+</script>
+</body>
+</html>
